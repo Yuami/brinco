@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+.env*
+.wrangler/
+animations/brinco/sonido/voz-ana/
+animations/brinco/relieve/
