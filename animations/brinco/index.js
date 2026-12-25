@@ -82,7 +82,7 @@ export async function creaBrincoJuego({ canvas, avisa = () => {}, oye, alSalir =
   }
   // V o el botón: del paseo a la carrera y al revés, desde el principio
   const otroModo = () => { if (cambiando && !repite) return; calma = !calma; marcador?.modo(calma); sigueYa(); otraVez().catch((e) => avisa(e.message)); }, alOcultar = () => { if (document.hidden) pausa(true); }; marcador?.modo(calma);
-  const api = { juego, pausa, get pausado() { return !!parada; }, get calma() { return calma; }, get ritmo() { return ritmo; }, set ritmo(x) { ritmo = x; }, get m() { return m; }, get partida() { return partida; }, get tramo() { return tramo; }, get camara() { return camara; }, pinta, pasa(teclas, n = 1) { for (let i = 0; i < n && !partida.acabado; i++) paso(typeof teclas === 'function' ? teclas(partida, camara) : teclas); }, ajusta,
+  const api = { juego, pausa, repetir: () => (sigueYa(), otraVez()), cambiaModo: otroModo, get pausado() { return !!parada; }, get calma() { return calma; }, get ritmo() { return ritmo; }, set ritmo(x) { ritmo = x; }, get m() { return m; }, get partida() { return partida; }, get tramo() { return tramo; }, get camara() { return camara; }, pinta, pasa(teclas, n = 1) { for (let i = 0; i < n && !partida.acabado; i++) paso(typeof teclas === 'function' ? teclas(partida, camara) : teclas); }, ajusta,
     fuera() { vivo = false; cancelAnimationFrame(pide); removeEventListener('resize', ajusta); document.removeEventListener('visibilitychange', alOcultar); clearInterval(cuenta); mando?.fuera(); marcador?.fuera(); sonido?.para?.(); corta.abort(); m?.fuera(); } };
   if (manual) return api;
   ajusta(); addEventListener('resize', ajusta); document.addEventListener('visibilitychange', alOcultar); const toca = compas();

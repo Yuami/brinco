@@ -5,7 +5,7 @@ const q = new URLSearchParams(location.search), $ = (x) => document.getElementBy
 const ranking = !q.has('prueba') && !q.has('provisional') && !q.has('desde') && !q.has('ritmo') ? creaRanking() : null;
 try {
   const b = await creaBrincoJuego({
-    canvas: $('c'), oye: (ev) => { if (ev.que === 'meta') ranking?.finish(ev); }, manual: q.has('prueba'), provisional: q.has('provisional'), desde: q.get('desde') || 'prado', ritmo: Math.min(2, Math.max(0.1, Number(q.get('ritmo')) || 0.4)), calma: q.get('modo') !== 'carrera', avisa: (x) => { if (!window.b) $('a').textContent = x; else console.warn(x); },
+    canvas: $('c'), oye: (ev) => { if (ev.que === 'meta') ranking?.finish(ev); else if (ev.que === 'entra') ranking?.reset(); }, manual: q.has('prueba'), provisional: q.has('provisional'), desde: q.get('desde') || 'prado', ritmo: Math.min(2, Math.max(0.1, Number(q.get('ritmo')) || 0.4)), calma: q.get('modo') !== 'carrera', avisa: (x) => { if (!window.b) $('a').textContent = x; else console.warn(x); },
     ajustes: q.has('prueba') ? { sombra: 2048, sombraCriatura: 1024 } : {}, escala: Number(q.get('escala')) || 0,
   });
   window.b = b; $('a').remove(); ranking?.attach(b);
