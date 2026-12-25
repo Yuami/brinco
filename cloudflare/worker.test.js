@@ -1,0 +1,30 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import worker from './worker.js';
+const db = new DatabaseSync(':memory:');
+db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+const env={DB:{prepare(sql){const stmt=db.prepare(sql);const wrap=(params=[])=>({bind(...p){return wrap(p)},async all(){return {results:stmt.all(...params)}},async first(k){const row=stmt.get(...params);return k?row?.[k]:row},async run(){return {meta:stmt.run(...params)}}});return wrap();}},ASSETS:{fetch:()=>new Response('game')}};
+const run=(path,data,headers={})=>worker.fetch(new Request('https://brinco.example'+path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(data)}),env);
+const a='a'.repeat(32),b='b'.repeat(32);
+test('anonymous leaderboard, registration, best-only, sorting and zero ID disclosure',async()=>{
+  assert.deepEqual(await (await run('/api/ranking')).json(),{players:0,ranking:[]});
+  assert.equal((await run('/api/player',{id:a,nickname:'  Oveja  ' })).status,200);
+  assert.equal((await run('/api/player',{id:b,nickname:'Brinco'})).status,200);
+  assert.equal((await run('/api/finish',{id:a,clockMs:100000,yarn:25})).status,200);
+  assert.equal((await run('/api/finish',{id:a,clockMs:110000,yarn:25})).status,200);
+  assert.equal((await run('/api/finish',{id:b,clockMs:90000,yarn:10})).status,200);
+  assert.equal((await run('/api/player',{id:a,nickname:'Ovejita'})).status,200);
+  const x=await (await run('/api/ranking')).json();
+  assert.equal(x.players,2);assert.equal(x.ranking[0].nickname,'Brinco');assert.equal(x.ranking[1].best_ms,97500);assert.equal(x.ranking[1].yarn,25);assert.equal(x.ranking[1].nickname,'Ovejita');assert(!JSON.stringify(x).includes(a));
+});
+test('rejects invalid names, fields, missing players, cross-origin & long bodies',async()=>{
+  assert.equal((await run('/api/player',{id:'x',nickname:'X'})).status,400);
+  assert.equal((await run('/api/player',{id:a,nickname:'<script>'})).status,400);
+  assert.equal((await run('/api/player',{id:a,nickname:'x'.repeat(2000)})).status,400);
+  assert.equal((await run('/api/finish',{id:a,clockMs:-1,yarn:0})).status,400);
+  assert.equal((await run('/api/finish',{id:'c'.repeat(32),clockMs:80000,yarn:0})).status,404);
+  assert.equal((await run('/api/player',{id:a,nickname:'x'},{origin:'https://evil.example'})).status,403);
+  assert.equal(await (await run('/')).text(),'game');
+});

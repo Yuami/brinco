@@ -1,0 +1,4 @@
+# Brinco leaderboard
+The game remains a Vite static build. `worker.js` serves the assets and routes `/api/*` to a D1 database (binding `DB`, assets binding `ASSETS`). Apply `schema.sql` once. The existing Worker is `brinco` in the personal account. Route only `/api/*` through the Worker first. No accounts, secrets in frontend, or paid-plan upgrade. Run `node --test cloudflare/worker.test.js` on Node 22+ and `npm run build`.
+
+The visitor chooses a public nickname and gets a random browser-local ID. Different browsers have different IDs. Only the best full race is ranked using the game's adjusted time (0.1 seconds deducted per yarn). The list also includes registered visitors with no result. Data is kept in EU D1. This is a casual client-reported leaderboard, not cheat-proof; don't use it for prizes. Playing without registering is always possible.
